@@ -1,0 +1,203 @@
+Try AI directly in your favourite apps … Use Gemini to generate drafts and refine content, plus get Gemini Advanced with access to Google's next-gen AI for ₹1,950.00 ₹0 for 1 month
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>User Home - My E-Commerce Store</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background-color: #f5f5f5;
+    }
+
+    header {
+      background-color: #333;
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+
+    nav {
+      background-color: #444;
+      display: flex;
+      justify-content: center;
+      padding: 10px;
+    }
+
+    nav a {
+      color: white;
+      text-decoration: none;
+      margin: 0 15px;
+    }
+
+    .products {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      padding: 40px;
+    }
+
+    .product {
+      background-color: white;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      padding: 20px;
+      text-align: center;
+      transition: transform 0.2s;
+    }
+
+    .product:hover {
+      transform: scale(1.03);
+    }
+
+    .product img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      border-radius: 8px;
+    }
+
+    .product h3 {
+      margin: 10px 0 5px;
+    }
+
+    .product p {
+      color: #888;
+      margin-bottom: 10px;
+      font-size: 18px;
+    }
+
+    .btn {
+      background-color: #28a745;
+      color: white;
+      padding: 10px 15px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      margin: 5px;
+    }
+
+    .btn.buy {
+      background-color: #007bff;
+    }
+
+    footer {
+      background-color: #333;
+      color: white;
+      text-align: center;
+      padding: 15px;
+      margin-top: 40px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Welcome, {{username}} !</h1>
+  <p>Explore our latest products</p>
+</header>
+
+<nav>
+  <a href="/home">Home</a>
+  <a href="#">My Cart</a>
+  <a href="#">Orders</a>
+  <a href="/home">Logout</a>
+</nav>
+
+<section class="products">
+  <div class="product">
+    <img src="{{url_for('static',filename='images/bulb.jpg')}}" alt="Smart Light">
+    <h3>Smart Light</h3>
+    <p>₹999</p>
+    <form action="/addtocart1" method="POST">
+      <input type="hidden" name="username" value="{{username}}">
+      <input type="hidden" name="productid" value="1001">
+      <input type="hidden" name="productname" value="Light">
+      <input type="hidden" name="productprice" value="999">
+      <button type="submit" class="btn">Add to Cart</button>
+    </form>
+    <button onclick="pay('{{username}}',1001,999)" id="rzp-button1" class="btn buy">Buy Now</button>
+  </div>
+  <div class="product">
+    <img src="{{url_for('static',filename='images/Smart-Plugs-32.jpg')}}" alt="Smart Plug">
+    <h3>Smart Plug</h3>
+    <p>₹1200</p>
+    <form action="/addtocart1" method="POST">
+      <input type="hidden" name="username" value="{{username}}">
+      <input type="hidden" name="productid" value="1002">
+      <input type="hidden" name="productname" value="Smart Plug">
+      <input type="hidden" name="productprice" value="1200">
+      <button type="submit" class="btn">Add to Cart</button>
+    </form>
+    <button onclick="pay('{{username}}',1002,1200)" id="rzp-button1" class="btn buy">Buy Now</button>
+  </div>
+  <div class="product">
+    <img src="{{url_for('static',filename='images/smartthermostat_large.avif')}}" alt="Smart Thermostat">
+    <h3>Smart Thermostat</h3>
+    <p>₹1000</p>
+    <form action="/addtocart1" method="POST">
+      <input type="hidden" name="username" value="{{username}}">
+      <input type="hidden" name="productid" value="1003">
+      <input type="hidden" name="productname" value="Smart Thermostat">
+      <input type="hidden" name="productprice" value="1000">
+      <button type="submit" class="btn">Add to Cart</button>
+    </form>
+    <button onclick="pay('{{username}}',1003,1000)" id="rzp-button1" class="btn buy">Buy Now</button>
+  </div>
+</section>
+
+<footer>
+  <p>&copy; 2025 My E-Commerce Store. All rights reserved.</p>
+</footer>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+  function pay(username,productid,price){
+    var amount = price;
+    var options = {
+      key : "rzp_test_DUJyH40OvVOLit",
+      amount : parseInt(amount) * 100,
+      currency : "INR",
+      name : "E Commerce",
+      description : "Basic E commerce application",
+      image : "{{url_for('static',filename='images/logo.png')}}",
+      handler : function (response){
+        alert("Payment Success !");
+        var form = document.createElement("form");
+        form.method = "POST";
+        form.action = "/success";
+        form.innerHTML = `
+          <input type="hidden" name="username" value="{{username}}">
+        `;
+        document.body.appendChild(form);
+        form.submit();
+      },
+      prefill : {
+        contact : "‪+91 7894570611‬"
+      },
+      theme : {
+        color : "blue"
+      }
+    };
+    document.getElementById("rzp-button1").onclick = function(e){
+      var rzp = new Razorpay(options);
+
+      rzp.on('payment.failed',function(response){
+        alert("Payemnt Failed !");
+        var form = document.createElement("form");
+        form.method = "POST";
+        form.action = "/failure";
+        form.innerHTML = `
+          <input type="hidden" name="username" value="{{username}}">
+        `;
+        document.body.appendChild(form);
+        form.submit();
+      });
+      rzp.open();
+    }
+  }
+</script>
+
+
+</body>
+</html>
